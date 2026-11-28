@@ -1,0 +1,74 @@
+GDPR rules applied to HelpDesk AI (illustrative example, not legal advice)
+
+== 1. Scope: does the GDPR apply? (Art. 3, 27)
+established in EU:        no (India)
+offers goods/services to: DE, FR -> Art. 3(2)(a) applies
+monitors EU behaviour:    yes -> Art. 3(2)(b) applies
+GDPR applies:             YES
+EU representative (Art. 27): MISSING - must appoint one in the EU
+
+== 2. Personal data: what counts (Art. 4(1), 4(5), Recital 26)
+crm.customers        1 row(s) about Maria   (customer record)
+chat.transcripts     2 row(s) about Maria   (support chat)
+llm.request_log      2 row(s) about Maria   (prompts sent to the model)
+memory.vectors       1 row(s) about Maria   (assistant memory (embeddings))
+analytics.events     1 row(s) about Maria   (product analytics)
+eval.dataset         1 row(s) about Maria   (engineer's test set)
+backups.nightly      1 row(s) about Maria   (nightly backup)
+provider.llm_logs    1 row(s) about Maria   (model provider's own logs)
+total: 10 rows in 8 places
+note: sha256(email) is pseudonymous, not anonymous -> still personal data
+special category (Art. 9) found: ['health'] in 3 stores: chat.transcripts, llm.request_log, memory.vectors
+
+== 3. Purpose, lawful basis, retention per activity (Art. 5, 6)
+Answer support chats   basis=contract              ok
+Debug model prompts    basis=legitimate interests  ok
+Remember past issues   basis=legitimate interests  no balancing test on file; NO retention period
+Product analytics      basis=legitimate interests  ok
+Marketing emails       basis=consent               no proof of consent
+Evaluate the model     basis=-                     NO lawful basis; NO retention period
+gaps: 5 across 3 of 6 activities
+
+== 4. Access request (Art. 12(3), 15)
+received on the 5th  -> answer due the 5th of next month (a calendar month, not 30 days)
+complex or numerous requests: +2 months, so the 5th three months on, telling her why within the first month
+copy of the data: 10 rows from 8 places
+plus, Art. 15(1) also requires:
+  - purposes
+  - categories of data
+  - recipients (incl. outside the EU)
+  - retention period
+  - source of the data
+  - existence of automated decisions + meaningful logic
+cannot answer purpose/retention for: Remember past issues, Evaluate the model
+
+== 5. Erasure request (Art. 17)
+naive: DELETE FROM crm.customers WHERE id='C-1042' -> 1 row gone, 9 rows left in 7 places
+mapped: deleted 8 rows in 6 stores; 2 need another route:
+  backups.nightly    log the erasure; re-apply it if restored; expires in 35 days
+  provider.llm_logs  processor: send a deletion instruction under the contract
+
+== 6. Automated decision + explanation (Art. 22, CJEU C-203/22)
+refund request: EUR 89, 2 refunds in 90 days, account 400 days old
+score -47.8 vs threshold -40.0 -> REFUSED (no human involved)
+data used: refunds_last_90d, account_age_days, amount_eur
+  refunds_last_90d   x   -25 =  -50.0
+  account_age_days   x  0.05 =   20.0
+  amount_eur         x  -0.2 =  -17.8
+what would change it: with 1 refund in 90 days the score is -22.8 -> APPROVED
+her rights here: human review, express her view, contest (Art. 22(3))
+
+== 7. Processors and transfers (Art. 28, 44-46)
+model provider (US)    contract: ok                        transfer: EU-US Data Privacy Framework
+vector DB host (EU)    contract: ok                        transfer: none needed (stays in EU)
+email service (US)     contract: MISSING Art. 28 contract  transfer: Standard Contractual Clauses
+
+== 8. Breach notification (Art. 33, 34)
+became aware:   Thursday 09:30
+notify the supervisory authority by: Sunday 09:30  (72 hours, a weekend does not pause it)
+tell affected people too if high risk (Art. 34): exposed chats include health data -> yes
+
+== 9. Fine ceilings (Art. 83(4)-(5))
+turnover  EUR 40m: max EUR 20m (principles, rights, transfers) / EUR 10m (other duties)
+turnover  EUR 2bn: max EUR 80m (principles, rights, transfers) / EUR 40m (other duties)
+these are ceilings; actual fines weigh Art. 83(2) factors
